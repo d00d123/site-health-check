@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Health Check settings</title>
+  <!-- Shares tokens, cards and preset styles with the welcome page. -->
+  <link rel="stylesheet" href="../welcome/welcome.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero compact">
+      <img src="../../icons/icon128.png" alt="" width="48" height="48" class="logo">
+      <div>
+        <h1>Settings</h1>
+        <p class="lead">Site Health Check runs on your device. Changes save automatically.</p>
+      </div>
+    </header>
+
+    <p id="preview-note" class="preview-note" hidden>Preview mode: this page is open outside the extension, so changes aren't saved.</p>
+
+    <section aria-labelledby="level-title" class="card">
+      <h2 id="level-title">Protection level</h2>
+      <div id="presets"></div>
+    </section>
+
+    <section aria-labelledby="all-title" class="card">
+      <details class="advanced-settings">
+        <summary><h2 id="all-title">Advanced settings</h2></summary>
+        <p class="muted">Turn individual protections on or off. Changing any of these switches your protection level to Custom.</p>
+        <div id="settings-form" class="settings-form"></div>
+      </details>
+    </section>
+
+    <section aria-labelledby="toolkit-title" class="card">
+      <h2 id="toolkit-title">Security Toolkit</h2>
+      <p>Investigate a suspicious link, domain, IP address, file or email yourself, with VirusTotal, Google Safe Browsing, urlscan.io, SSL Labs, WHOIS and more. Files are checked by fingerprint, never uploaded.</p>
+      <div class="row"><a href="../toolkit/toolkit.html" class="link">Open the Security Toolkit →</a></div>
+    </section>
+
+    <section aria-labelledby="ext-title" class="card">
+      <h2 id="ext-title">Your other extensions</h2>
+      <p>Extensions can be risky too: some can read every site you visit or take over your logins. Check which ones have the most access.</p>
+      <div class="row"><a id="open-audit" href="../audit/audit.html" class="link">Check my extensions →</a></div>
+    </section>
+
+    <section aria-labelledby="trusted-title" class="card">
+      <h2 id="trusted-title">Trusted sites</h2>
+      <p>Sites you chose to open despite a block-mode warning. They won't be blocked again.</p>
+      <ul id="trusted-list" class="site-list"></ul>
+      <p id="trusted-empty" class="muted">No trusted sites.</p>
+    </section>
+
+    <section aria-labelledby="paused-title" class="card">
+      <h2 id="paused-title">Paused sites</h2>
+      <p>Sites where you turned Site Health Check off from the popup. Download checks still run.</p>
+      <ul id="paused-list" class="site-list"></ul>
+      <p id="paused-empty" class="muted">No paused sites.</p>
+    </section>
+
+    <section aria-labelledby="sitedata-title" class="card" id="site-data">
+      <h2 id="sitedata-title">Clear site data</h2>
+      <p>The popup can always clear a site's cookies. To also clear what a site stores on your computer (saved app data, offline files, databases and cache), Site Health Check needs one extra permission. It's only used when you click <b>Clear site data</b> in the popup, and you can remove it here any time.</p>
+      <div class="row">
+        <span id="sitedata-status" class="status-pill">Checking…</span>
+        <button id="sitedata-toggle" type="button" class="primary-small" disabled>Allow clearing stored data</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="data-title" class="card">
+      <h2 id="data-title">Your data</h2>
+      <p id="history-count" class="muted">Site history is stored only in this browser.</p>
+      <div class="row">
+        <button id="clear-history" type="button" class="danger-outline">Clear site history</button>
+        <a id="open-welcome" href="../welcome/welcome.html" class="link">How Site Health Check works</a>
+      </div>
+    </section>
+
+    <p id="saved" class="saved" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

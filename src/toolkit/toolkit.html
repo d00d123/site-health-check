@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Security Toolkit</title>
+  <!-- Shares tokens, cards and layout with the welcome/options pages. -->
+  <link rel="stylesheet" href="../welcome/welcome.css">
+  <link rel="stylesheet" href="toolkit.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero compact">
+      <img src="../../icons/icon128.png" alt="" width="48" height="48" class="logo">
+      <div>
+        <h1>Security Toolkit</h1>
+        <p class="lead">Investigate a suspicious link, domain, IP address, file or email with trusted security services.</p>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="investigate-title">
+      <h2 id="investigate-title">Investigate something</h2>
+      <form id="lookup-form" class="lookup" autocomplete="off">
+        <label for="q" class="sr-only">Link, domain, IP address, file hash or email</label>
+        <input id="q" name="q" type="text" spellcheck="false"
+          placeholder="Paste a link, domain, IP address, file hash or email">
+        <button type="submit" class="primary">Look up</button>
+      </form>
+      <p class="hint">Defanged indicators like <span class="mono">hxxps://evil[.]com</span> work too, and "protected" links (Microsoft Safe Links, Proofpoint, Google redirects…) are unwrapped to show where they really go.</p>
+
+      <div id="detected" class="detected" hidden>
+        <span id="detected-type" class="chip"></span>
+        <span id="detected-value" class="mono"></span>
+      </div>
+
+      <div id="unwrapped" class="unwrapped" hidden></div>
+
+      <div id="reveal" class="unwrapped note" hidden></div>
+
+      <div id="verdict" class="verdict" hidden></div>
+
+      <label id="full-url-row" class="toggle share" hidden>
+        <input type="checkbox" id="share-full">
+        <span>Share the full web address with services that support it. <b>Off by default:</b> full addresses can contain login tokens or personal details, so normally only the domain is shared.</span>
+      </label>
+
+      <div id="results" class="results" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="file-title">
+      <h2 id="file-title">Check a file without uploading it</h2>
+      <p>Choose a file you're unsure about (for example from your Downloads folder). Site Health Check works out its fingerprint (SHA-256 hash) <b>on your computer</b>, then you can look that fingerprint up. The file itself is never uploaded.</p>
+      <label id="drop" class="drop" tabindex="0">
+        <input id="file" type="file" class="sr-only">
+        <span class="drop-title">Drop a file here, or click to choose one</span>
+        <span class="drop-sub">Up to 500 MB. Nothing leaves your computer.</span>
+      </label>
+      <div id="file-result" class="file-result" hidden></div>
+    </section>
+
+    <section class="card" aria-labelledby="more-title">
+      <h2 id="more-title">More self-service checks</h2>
+      <ul id="tools" class="tools"></ul>
+    </section>
+
+    <p class="privacy">Nothing is sent anywhere until you click a button. Each service opens in a new tab and receives only what's shown under its name. These are independent services with their own privacy policies.</p>
+  </main>
+  <script type="module" src="toolkit.js"></script>
+</body>
+</html>

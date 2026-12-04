@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Warning</title>
+  <link rel="stylesheet" href="warning.css">
+</head>
+<!-- One warning page, two kinds:
+     ?url=…                         block mode (impersonation site)
+     ?kind=redirect&from=…&to=…     a page tried to send you elsewhere without a click -->
+<body data-kind="block">
+  <main class="card" role="alert">
+    <div id="badge" class="badge" aria-hidden="true">!</div>
+    <div id="eyebrow" class="eyebrow">Site Health Check blocked this page</div>
+    <h1 id="title">This site may be pretending to be someone else</h1>
+    <p id="lead" class="lead">You were about to open:</p>
+    <div id="host" class="host"></div>
+    <ul id="reasons" class="reasons"></ul>
+    <p id="hint" class="hint">Phishing sites copy the look of real ones to steal passwords and payment details. If you got here from an email or message, close this tab.</p>
+
+    <div class="actions">
+      <button id="safe" type="button" class="primary">Close this tab</button>
+      <button id="go-on" type="button" class="secondary" hidden>Continue to <span id="to-short"></span></button>
+    </div>
+
+    <details id="advanced" class="advanced">
+      <summary>I know this site</summary>
+      <p>Only continue if you're sure this is the site you meant to visit. It will be added to your trusted sites and won't be blocked again. You can remove it from Settings later.</p>
+      <button id="continue" type="button" class="danger">Trust and continue</button>
+    </details>
+
+    <p class="small"><a id="investigate" href="../toolkit/toolkit.html" target="_blank" rel="noopener noreferrer">Check this address in the Security Toolkit →</a></p>
+  </main>
+  <script type="module" src="warning.js"></script>
+</body>
+</html>

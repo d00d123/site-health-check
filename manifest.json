@@ -1,0 +1,88 @@
+{
+  "manifest_version": 3,
+  "name": "Site Health Check",
+  "version": "0.1.0",
+  "description": "Checks every site you visit for scams, attacks and weak security: phishing, card skimmers, fake logins, risky links and downloads, trackers and more.",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "webRequest",
+    "storage",
+    "tabs",
+    "cookies",
+    "contextMenus",
+    "notifications",
+    "downloads",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Site Health Check",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "src/content/main-world.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "src/content/ui.js",
+        "src/content/shared.js",
+        "src/content/page.js",
+        "src/content/guards.js",
+        "src/content/formjack-core.js",
+        "src/content/formjack.js",
+        "src/content/brand-core.js",
+        "src/content/brand.js",
+        "src/content/spam.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "optional_permissions": [
+    "browsingData",
+    "management"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "tracking_params",
+        "enabled": true,
+        "path": "src/rules/tracking-params.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+/* Options page: builds on ../welcome/welcome.css (tokens, .wrap, .card, presets). */
+.hero.compact { display: flex; align-items: center; gap: 14px; text-align: left; }
+.hero.compact h1 { margin: 0; }
+.hero.compact .lead { margin: 2px 0 0; }
+.muted { color: var(--muted); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.site-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.site-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 10px; }
+button.link, a.link { background: none; border: 0; padding: 0; color: var(--info); font: inherit; cursor: pointer; text-decoration: none; }
+button.link:hover, a.link:hover { text-decoration: underline; }
+.danger-outline { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--fail, #c81e1e); border: 1px solid currentColor; }
+.danger-outline:disabled { opacity: .5; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+.status-pill { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.status-pill[data-on="true"] { color: var(--pass, #15803d); border-color: color-mix(in srgb, var(--pass, #15803d) 40%, var(--border)); }
+.primary-small { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; background: var(--text); color: var(--card); }
+.primary-small:disabled { opacity: .5; cursor: default; }
+
+.advanced-settings > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+.advanced-settings > summary::-webkit-details-marker { display: none; }
+.advanced-settings > summary::before { content: "▸"; color: var(--muted); }
+.advanced-settings[open] > summary::before { content: "▾"; }
+.advanced-settings > summary h2 { margin: 0; }
+.advanced-settings > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+.advanced-settings > p { margin: 12px 0; }

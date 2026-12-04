@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Health Check</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="eyebrow">Site Health Check</div>
+    <div id="host" class="host">Scanning…</div>
+    <div id="verdict" class="verdict" data-verdict="unknown" role="status">
+      <span id="verdict-icon" class="v-icon" aria-hidden="true">?</span>
+      <div class="v-text">
+        <div id="verdict-label" class="v-label">Checking…</div>
+        <div id="verdict-summary" class="v-summary"></div>
+      </div>
+    </div>
+    <div class="facets">
+      <span id="setup-chip" class="facet" data-grade="?" title="How well the site's owner protects visitors">Security setup <b id="setup-grade">–</b></span>
+      <span id="tracking-chip" class="facet" data-level="unknown" title="How much the site follows what you do">Tracking <b id="tracking-level">–</b></span>
+      <button id="grade-help-toggle" type="button" class="link help-link" aria-expanded="false" aria-controls="grade-help">What do these mean?</button>
+    </div>
+    <div id="grade-help" class="grade-help" hidden>
+      <p><b>Safety</b> answers "Is this site safe for me to use right now?" It looks for scams and attacks: lookalike sites, fake login pages, card skimmers and risky links. The toolbar badge shows it: <b>✓</b> Safe, <b>!</b> Be careful, <b>✕</b> Dangerous, and <b>↓</b> if it got worse since your last visit.</p>
+      <p><b>Security setup</b> grades how well the site's owner protects visitors (encryption, security headers, cookies, outdated code). A low grade means the site cuts corners, not that it's attacking you.</p>
+      <p><b>Tracking</b> shows how much the site follows what you do with ad, analytics and session-recording trackers.</p>
+    </div>
+  </header>
+
+  <main id="sections" class="sections">
+    <div id="critical" class="critical" hidden></div>
+    <section id="top-issues" class="top-issues" hidden aria-labelledby="top-issues-title"></section>
+    <p id="investigate" class="investigate" hidden></p>
+    <div id="trusted" class="trusted" hidden>
+      <span>You chose to trust this site despite a warning.</span>
+      <button id="untrust" type="button" class="link">Stop trusting</button>
+    </div>
+    <div id="paused" class="trusted" hidden>
+      <span>Paused on this site: no warnings, blocking or link cleaning here.</span>
+      <button id="resume" type="button" class="link">Resume</button>
+    </div>
+    <section id="history" class="history" hidden aria-label="Site history"></section>
+    <p id="blocked" class="blocked" hidden></p>
+    <div id="notice" class="notice" hidden></div>
+    <div id="section-list" class="section-list"></div>
+  </main>
+
+  <footer class="footer">
+    <button id="open-toolkit" type="button" class="toolkit-btn">
+      <span class="tk-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      </span>
+      <span class="tk-text">
+        <span class="tk-title">Security Toolkit</span>
+        <span class="tk-sub">Check a link, file, IP address or hash yourself</span>
+      </span>
+      <span class="tk-arrow" aria-hidden="true">→</span>
+    </button>
+    <div id="site-actions" class="site-actions" hidden>
+      <button id="clear-cookies" type="button" class="cookie-btn">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"></path></svg>
+        <span id="clear-cookies-label">Clear site data</span>
+      </button>
+      <div id="cookie-confirm" class="cookie-confirm" hidden>
+        <p id="cookie-confirm-text"></p>
+        <label id="storage-row" class="storage-opt" hidden>
+          <input type="checkbox" id="include-storage" checked>
+          <span>Also clear stored data: saved app data, offline files, databases and cache</span>
+        </label>
+        <p id="storage-off" class="storage-off" hidden>Want to clear stored data too? <button id="enable-storage" type="button" class="link">Turn it on in Settings</button></p>
+        <div class="cookie-confirm-buttons">
+          <button id="cookie-yes" type="button" class="danger">Clear and sign out</button>
+          <button id="cookie-no" type="button">Cancel</button>
+        </div>
+      </div>
+      <p id="cookie-result" class="cookie-result" role="status" aria-live="polite" hidden></p>
+    </div>
+    <div class="footer-links">
+      <span class="footer-right">
+        <button id="pause-site" type="button" class="link" hidden title="Turn off warnings and blocking on this site only">Pause on this site</button>
+        <button id="open-audit" type="button" class="link">Check my extensions</button>
+        <button id="open-options" type="button" class="link">Settings</button>
+      </span>
+    </div>
+    <div class="actions">
+      <button id="rescan" type="button" title="Reload the page and check it again">Rescan</button>
+      <button id="save-pdf" type="button">Save as PDF</button>
+      <button id="copy" type="button" class="primary">Copy report</button>
+    </div>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

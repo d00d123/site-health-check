@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extension check · Site Health Check</title>
+  <!-- Shares tokens and cards with the welcome and settings pages. -->
+  <link rel="stylesheet" href="../welcome/welcome.css">
+  <link rel="stylesheet" href="audit.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero compact">
+      <img src="../../icons/icon128.png" alt="" width="48" height="48" class="logo">
+      <div>
+        <h1>Your extensions</h1>
+        <p class="lead">Extensions can see a lot of what you do online. Here's what each one is allowed to do, so you can keep the ones you trust and remove the rest.</p>
+      </div>
+    </header>
+
+    <p id="preview-note" class="preview-note" hidden>Preview mode: this page is open outside the extension, so it shows example extensions and the buttons don't change anything real.</p>
+
+    <section id="grant" class="card grant" aria-labelledby="grant-title" hidden>
+      <h2 id="grant-title">Let Site Health Check look at your extensions</h2>
+      <p>To list your extensions and what they're allowed to do, your browser needs to give Site Health Check access to your extensions.</p>
+      <ul class="promise">
+        <li>The list is checked on this device. Nothing is sent anywhere.</li>
+        <li>Nothing changes unless you click a button on this page.</li>
+        <li>You can take the access back at any time.</li>
+      </ul>
+      <div class="row">
+        <button id="grant-btn" type="button" class="primary">Grant access</button>
+        <span class="muted small">Your browser will ask you to confirm.</span>
+      </div>
+      <p id="grant-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="summary" class="card summary" aria-labelledby="summary-title" hidden>
+      <h2 id="summary-title" class="visually-hidden">Summary</h2>
+      <p id="summary-text" class="summary-text"></p>
+      <ul id="summary-chips" class="chips" aria-label="Extensions by level of access"></ul>
+    </section>
+
+    <div id="groups" class="groups"></div>
+
+    <section id="empty" class="card" hidden>
+      <h2>No extensions to check</h2>
+      <p class="muted">Apart from Site Health Check, you don't have any extensions installed. Themes are skipped because they can't read anything.</p>
+    </section>
+
+    <section id="footer" class="card tips" aria-labelledby="tips-title" hidden>
+      <h2 id="tips-title">Not sure what to do?</h2>
+      <ul>
+        <li>If you don't recognise an extension or no longer use it, remove it. You can always reinstall it from the store later.</li>
+        <li>"Can see a lot" doesn't mean an extension is bad. Password managers and ad blockers need that access to work. It means you should be sure you trust whoever made it.</li>
+        <li>Be most careful with extensions that were added by another program or that update from their own server.</li>
+      </ul>
+      <div class="row">
+        <button id="revoke" type="button" class="link">Stop letting Site Health Check see my extensions</button>
+      </div>
+    </section>
+
+    <p id="status" class="saved" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="audit.js"></script>
+</body>
+</html>

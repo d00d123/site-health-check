@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download paused</title>
+  <link rel="stylesheet" href="warning.css">
+</head>
+<body>
+  <main class="card" role="alertdialog" aria-labelledby="title" aria-describedby="status">
+    <div id="preview" class="preview" hidden>Preview: this page is not running inside the extension, so the buttons do nothing.</div>
+    <div class="head">
+      <div id="badge" class="badge" aria-hidden="true">!</div>
+      <div>
+        <div id="eyebrow" class="eyebrow">Site Health Check paused a download</div>
+        <h1 id="title">Checking this download…</h1>
+      </div>
+    </div>
+
+    <p id="status" class="status"></p>
+
+    <div class="label">File</div>
+    <div id="filename" class="filename"></div>
+
+    <dl id="sources" class="sources"></dl>
+
+    <ul id="reasons" class="reasons"></ul>
+    <p id="investigate" class="investigate" hidden></p>
+    <p id="check-file" class="investigate" hidden>Already downloaded? <a href="../toolkit/toolkit.html" target="_blank" rel="noopener noreferrer">Check the file's fingerprint in the Security Toolkit →</a> (the file is not uploaded)</p>
+
+    <p id="hint" class="hint">Only keep it if you trust the site and were expecting this exact file.</p>
+
+    <div class="actions">
+      <button id="cancel" type="button" class="primary">Cancel and delete</button>
+      <button id="keep" type="button" class="secondary">Keep download</button>
+    </div>
+    <p id="result" class="result" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="warning.js"></script>
+</body>
+</html>

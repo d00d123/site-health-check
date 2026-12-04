@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to Site Health Check</title>
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <img src="../../icons/icon128.png" alt="" width="64" height="64" class="logo">
+      <div>
+        <div class="eyebrow">Site Health Check is installed</div>
+        <h1>Every site you visit now gets a safety check</h1>
+        <p class="lead">Site Health Check quietly checks each website for scams, weak security and tracking, then warns you before you click, type or download something risky. Here's a quick tour.</p>
+      </div>
+    </header>
+
+    <p id="preview-note" class="preview-note" hidden>Preview mode: this page is open outside the extension, so changes to the settings below aren't saved.</p>
+
+    <section aria-labelledby="badge-title" class="card">
+      <h2 id="badge-title">1. Read the badge</h2>
+      <p>Pin Site Health Check to your toolbar (click the puzzle-piece icon, then the pin). Its badge answers one question: <b>is this site safe for <i>you</i> to use right now?</b></p>
+      <ul class="grades" aria-label="What the badge means">
+        <li><span class="g" data-grade="A">✓</span><span><b>Safe.</b> No warning signs.</span></li>
+        <li><span class="g" data-grade="C">!</span><span><b>Be careful.</b> Something deserves a second look before you log in or pay.</span></li>
+        <li><span class="g" data-grade="F">✕</span><span><b>Dangerous.</b> Signs of a scam or attack. Leave the site.</span></li>
+        <li><span class="g alert">✓↓</span><span>A <b>↓</b> means the site has <b>got worse</b> since your last visit.</span></li>
+      </ul>
+      <p>Click the badge for the full report. Under the verdict you'll also see two details about the site itself: its <b>Security setup</b> (a grade for how well the owner protects visitors; a low grade means the site cuts corners, not that it's attacking you) and its <b>Tracking</b> level.</p>
+      <p class="tip">Want to know why something matters? Click <b>Why?</b> under any check in the report.</p>
+    </section>
+
+    <section aria-labelledby="protect-title" class="card">
+      <h2 id="protect-title">2. Protection while you browse</h2>
+      <div class="features">
+        <article>
+          <h3>Risky-link tooltips</h3>
+          <p>Hover over a suspicious link to see where it really goes. Shortened links get a <b>Reveal destination</b> button.</p>
+        </article>
+        <article>
+          <h3>Block mode</h3>
+          <p>Sites pretending to be a well-known brand, like <span class="mono">paypa1.com</span>, are stopped with a full-page warning. You can go back or choose to trust the site.</p>
+        </article>
+        <article>
+          <h3>Password warnings</h3>
+          <p>Before you type a password on an unprotected page, a lookalike site, or a form that sends it somewhere else, you'll get a warning.</p>
+        </article>
+        <article>
+          <h3>Clipboard and hidden-form warnings</h3>
+          <p>You'll be told if a page secretly changes what you copy, or hides form boxes to collect your autofill details.</p>
+        </article>
+        <article>
+          <h3>Fake login windows and tab tricks</h3>
+          <p>Spots fake "sign in with…" pop-ups drawn inside a page, and background tabs that quietly switch to a different site.</p>
+        </article>
+        <article>
+          <h3>Download warnings</h3>
+          <p>Dangerous downloads, like <span class="mono">invoice.pdf.exe</span>, are paused so you can decide whether to keep them. Ordinary installers aren't interrupted unless you choose Strict.</p>
+        </article>
+        <article>
+          <h3>Site history</h3>
+          <p>Each site's verdict is remembered on your device. If a site you've used before gets less safe, the badge shows <b>↓</b> and the report lists what changed.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="settings-title" class="card">
+      <h2 id="settings-title">3. Choose your settings</h2>
+      <p>Pick a protection level. You can fine-tune individual switches below, or change them any time from <b>Settings</b> in the popup.</p>
+      <div id="presets"></div>
+      <details class="fine-tune">
+        <summary>Fine-tune individual settings</summary>
+        <div id="settings-form" class="settings-form"></div>
+      </details>
+      <p id="saved" class="saved" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="privacy-title" class="card privacy">
+      <h2 id="privacy-title">Private by design</h2>
+      <p>All checks run <b>locally in your browser</b>. Nothing about the sites you visit is sent to us or anyone else, and your site history never leaves your device.</p>
+      <p>The only exception is optional: if you turn on <b>Check how old a domain is</b>, the site's domain name (for example <span class="mono">example.com</span>, never the full address) is looked up at <span class="mono">rdap.org</span>, which passes the lookup on to the registry for that domain ending.</p>
+    </section>
+
+    <div class="done">
+      <button id="done" type="button" class="primary">Start browsing</button>
+    </div>
+  </main>
+  <script type="module" src="welcome.js"></script>
+</body>
+</html>
