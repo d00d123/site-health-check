@@ -167,6 +167,7 @@
       btn.addEventListener('click', (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
+        if (!ev.isTrusted) return; // only a real click, never one a page script dispatches
         b.remove();
         try { a.onClick(); } catch { /* ignore */ }
       });

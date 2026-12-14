@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Health Check: Redirect Test Page</title>
+  <style>
+    :root { --bg: #fafafa; --text: #1f2328; --muted: #59636e; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --text: #e6edf3; --muted: #9198a1; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+    p { color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>An ordinary-looking article</h1>
+  <p id="status">Reading…</p>
+  <p>Don't click anything. A script on this page will send the tab to <code>prize-winner.invalid</code>. With a delay, Site Health Check should stop it; with <code>?delay=0</code> (an instant hand-off, like a link shortener) it should let it through.</p>
+</main>
+<script>
+  const delay = Number(new URLSearchParams(location.search).get('delay') ?? 4000);
+  document.getElementById('status').textContent = delay ? `Redirecting in ${delay / 1000} seconds…` : 'Redirecting now…';
+  setTimeout(() => { location.href = 'https://prize-winner.invalid/claim?you-won=1'; }, delay);
+</script>
+</body>
+</html>

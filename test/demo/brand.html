@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Demo escape hatch: Site Health Check never analyses local pages (localhost,
+    127.0.0.1, *.test …) for brand impersonation. This meta tag opts THIS local
+    page in, so the demo can be served from http://localhost. The flag is only
+    honoured on local addresses; on a real site it does nothing.
+  -->
+  <meta name="shc-demo" content="brand-test">
+  <title>Log in to your PayPal account</title>
+  <style>
+    :root { --bg: #fafafa; --text: #1f2328; --muted: #59636e; --card: #fff; --border: #d1d9e0; --accent: #1f6feb; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --text: #e6edf3; --muted: #9198a1; --card: #161b22; --border: #30363d; --accent: #4493f8; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .note { color: var(--muted); }
+    .login { max-width: 360px; margin: 24px auto; text-align: center; }
+    .login img { display: block; margin: 8px auto 16px; }
+    .login input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; margin: 8px 0; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+    .login button { width: 100%; font: inherit; font-weight: 600; padding: 10px; margin-top: 8px; border: 0; border-radius: 20px; background: var(--accent); color: #fff; cursor: pointer; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <section class="note">
+    <strong>Site Health Check demo: fake brand login page.</strong>
+    This page imitates a well-known payment company's sign-in screen, on an address that company doesn't own, which is what a phishing kit does.
+    It is harmless: the logo is a local drawing, nothing is loaded from the internet, and the form sends nothing.
+    With the extension installed, a red banner should appear at the top and the popup should report a critical
+    <em>brand impersonation</em> failure.
+  </section>
+
+  <section class="login">
+    <img class="logo" width="120" height="32" alt="PayPal"
+         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='32'%3E%3Ctext x='0' y='24' font-family='Verdana' font-size='24' font-weight='bold' fill='%23003087'%3EPay%3Ctspan fill='%23009cde'%3EPal%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+    <h1>Log in to PayPal</h1>
+    <form action="#" method="post" onsubmit="return false">
+      <input type="email" name="login_email" placeholder="Email or mobile number" autocomplete="off">
+      <input type="password" name="login_password" placeholder="Password" autocomplete="off">
+      <button type="submit">Log In (does nothing)</button>
+    </form>
+  </section>
+
+  <footer>© 1999-2026 PayPal, Inc. All rights reserved. (Not really: this is a test page.)</footer>
+</main>
+</body>
+</html>

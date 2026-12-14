@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Link text cases</title></head>
+<body>
+  <h1>Link text cases</h1>
+  <!-- Misleading: should be flagged -->
+  <p><a href="/out?url=https://evil.example/login">paypal.com</a> (this site's redirector, forwarding elsewhere)</p>
+  <p><a href="https://evil.example/">PayPal.com</a> (another site)</p>
+  <!-- Fine: should not be flagged -->
+  <p><a href="/partners/deeplearning">deeplearning.ai</a> (a page on this site)</p>
+  <p><a href="https://arxiv.org/list/cs.CR/recent">cs.CR</a> (a category label, not an address)</p>
+</body>
+</html>

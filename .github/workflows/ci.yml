@@ -1,0 +1,49 @@
+# Unit tests, syntax check, both browser builds, and the headless-Chrome e2e test.
+# Actions are pinned to full commit SHAs so a moved tag can't change what runs here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Unit tests and syntax check
+        run: npm run check
+      - name: Generated files are up to date
+        run: |
+          node scripts/build-rules.mjs
+          git diff --exit-code -- src/rules/ || { echo "::error::src/rules is stale: run node scripts/build-rules.mjs"; exit 1; }
+          cmp src/lib/psl.js src/content/psl-main.js || { echo "::error::psl-main.js differs from psl.js: run npm run psl"; exit 1; }
+      - name: Build Chrome and Firefox packages
+        run: npm run zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension-packages
+          path: dist/*.zip
+          retention-days: 14
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: End-to-end test in headless Chrome
+        run: npm run e2e

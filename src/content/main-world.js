@@ -16,16 +16,16 @@
   const NODE = typeof window === 'undefined';
 
   // ---- Shared helpers --------------------------------------------------------------
-  const MULTI = new Set(['co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'me.uk', 'com.au', 'net.au', 'org.au', 'co.jp', 'ne.jp', 'co.nz', 'co.in', 'co.kr', 'com.br', 'com.mx', 'com.ar', 'co.za', 'com.cn', 'com.tw', 'com.hk', 'com.sg', 'com.tr', 'github.io', 'gitlab.io', 'herokuapp.com', 'vercel.app', 'netlify.app', 'pages.dev', 'workers.dev', 'blogspot.com', 'appspot.com', 'web.app', 'firebaseapp.com', 'azurewebsites.net', 'cloudfront.net', 'glitch.me']);
+  // psl-main.js (a copy of src/lib/psl.js) runs just before this file in the MAIN world. Keep a private
+  // reference and remove the global, so page scripts can't see or replace it.
+  const PSL = globalThis.__shcPSL;
+  if (!NODE) try { delete globalThis.__shcPSL; } catch { /* ignore */ }
   const IP_RE = /^\d{1,3}(\.\d{1,3}){3}$/;
-  /** "login.shop.example.co.uk" -> "example.co.uk" (www. ignored) */
+  /** "login.shop.example.co.uk" -> "example.co.uk", "evil.onrender.com" stays as is */
   function regDomain(host) {
     const h = String(host || '').toLowerCase().replace(/\.$/, '');
     if (IP_RE.test(h) || h.startsWith('[')) return h;
-    const parts = h.replace(/^www\./, '').split('.');
-    if (parts.length <= 2) return parts.join('.');
-    const lastTwo = parts.slice(-2).join('.');
-    return MULTI.has(lastTwo) ? parts.slice(-3).join('.') : lastTwo;
+    return PSL.registrable(h);
   }
 
   // ==== 1. Clipboard watching for the clipboard-hijacking guard ------------

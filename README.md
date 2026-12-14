@@ -1,5 +1,7 @@
 # Site Health Check
 
+[![CI](https://github.com/d00d123/site-health-check/actions/workflows/ci.yml/badge.svg)](https://github.com/d00d123/site-health-check/actions/workflows/ci.yml)
+
 A browser extension that checks every site you visit for scams, attacks and weak security, and warns you before you get hurt. Everything runs locally in your browser.
 
 ## Security features
@@ -47,6 +49,29 @@ A browser extension that checks every site you visit for scams, attacks and weak
 - Clears a site's cookies and stored data in one click
 - Pause on any site in one click (download checks stay on)
 
+## How well it works
+
+Measured, not claimed. Full numbers and method: [eval/RESULTS.md](eval/RESULTS.md).
+
+| Test | Set | Result |
+|---|---|---|
+| False alarms, full extension | 130 popular sites, including login pages (`scripts/real-world.mjs`) | **0** warnings, banners or blocks |
+| False alarms, URL checks | Tranco top 10,000 | 0.9% warned, 4 would be blocked (0.04%) |
+| Phishing caught by URL checks alone | 300 live OpenPhish URLs | 10% warned, none blocked |
+| ...where the address names a brand | 42 of those 300 | 50% warned |
+
+The URL checks are the cheap first layer: they only catch addresses that imitate
+a brand, and most of today's phishing doesn't: 86% of the URLs named no brand
+in the address, and 70% sat on shared hosts like `pages.dev` and `vercel.app`
+or under country second-level domains. Known misses worth fixing next:
+brand names fused into longer words (`coinbasesking`), and copies of a brand's
+domain under other country endings (`roblox.com.pt`). Page-level checks (fake
+logins, skimmers) aren't scored offline. Snapshot from 2026-12-14.
+
+## Security design
+
+What it trusts, what it doesn't, and its known limits: [THREAT_MODEL.md](THREAT_MODEL.md).
+
 ## Privacy
 
 - No account, no server, no tracking
@@ -63,6 +88,25 @@ Full details and permission reasons: [PRIVACY.md](PRIVACY.md)
 4. Pin the extension from the puzzle-piece menu.
 
 Works in Chrome, Brave, Edge and other Chromium browsers (version 111+).
+
+**Firefox (128+):** run `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`,
+click **Load Temporary Add-on** and pick `dist/firefox/manifest.json`.
+
+## Development
+
+No dependencies; Node 22+.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests (`node --test`) |
+| `npm run check` | Unit tests plus a syntax check of every script |
+| `npm run e2e` | Loads the real extension in headless Chrome and checks it against the demo pages in `test/demo/` |
+| `npm run build` / `npm run zip` | Builds `dist/chrome` and `dist/firefox` (and store-ready zips) |
+| `npm run psl` | Regenerates the Public Suffix List data (a workflow does this quarterly) |
+| `node scripts/real-world.mjs` | Visits 130 popular sites and lists every warning raised (false-alarm check) |
+| `node scripts/eval-detection.mjs` | Offline evaluation of the URL checks against a phishing feed and a top-sites list |
+
+CI runs the unit tests, the e2e test and both builds on every push and pull request.
 
 ## License
 
