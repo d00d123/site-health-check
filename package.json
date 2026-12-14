@@ -10,6 +10,7 @@
     "demo": "python3 -m http.server 8765",
     "icons": "python3 scripts/make-icons.py",
     "psl": "node scripts/build-psl.mjs",
+    "bench": "node scripts/bench-psl.mjs",
     "build": "node scripts/build.mjs",
     "build:chrome": "node scripts/build.mjs --target chrome",
     "build:firefox": "node scripts/build.mjs --target firefox",

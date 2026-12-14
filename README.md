@@ -4,6 +4,10 @@
 
 A browser extension that checks every site you visit for scams, attacks and weak security, and warns you before you get hurt. Everything runs locally in your browser.
 
+![Site Health Check blocking an impersonation site, flagging a fake PayPal login, catching a card skimmer and a fake sign-in window](docs/demo.gif)
+
+<sub>Recorded from the real extension in headless Chrome against the demo pages in <code>test/demo/</code>.</sub>
+
 ## Security features
 
 **Site verdict**
@@ -56,17 +60,40 @@ Measured, not claimed. Full numbers and method: [eval/RESULTS.md](eval/RESULTS.m
 | Test | Set | Result |
 |---|---|---|
 | False alarms, full extension | 130 popular sites, including login pages (`scripts/real-world.mjs`) | **0** warnings, banners or blocks |
-| False alarms, URL checks | Tranco top 10,000 | 0.9% warned, 4 would be blocked (0.04%) |
-| Phishing caught by URL checks alone | 300 live OpenPhish URLs | 10% warned, none blocked |
-| ...where the address names a brand | 42 of those 300 | 50% warned |
+| False alarms, URL checks | Tranco top 10,000 | 0.7% warned, **0** blocked |
+| Phishing caught by URL checks alone | 300 live OpenPhish URLs | 16.3% warned |
+| ...where the address names a brand | 42 of those 300 | **88%** warned |
 
-The URL checks are the cheap first layer: they only catch addresses that imitate
-a brand, and most of today's phishing doesn't: 86% of the URLs named no brand
-in the address, and 70% sat on shared hosts like `pages.dev` and `vercel.app`
-or under country second-level domains. Known misses worth fixing next:
-brand names fused into longer words (`coinbasesking`), and copies of a brand's
-domain under other country endings (`roblox.com.pt`). Page-level checks (fake
-logins, skimmers) aren't scored offline. Snapshot from 2026-12-14.
+**Measure, fix, re-measure.** The first run found 4 popular sites that would be
+wrongly blocked and two patterns that slipped through. The fixes, each aimed at a
+cause the data showed:
+
+| Fix | Why |
+|---|---|
+| Typos only block when a finger could have slipped (a dropped, doubled or neighbouring key) | `twister` isn't a typo of `twitter`; it's a different word |
+| Brand names fused into longer words warn on free hosts and high-abuse endings | `coinbasesking.vip` was missed, but `googletagmanager.com` is Google's own |
+| A brand's name on a country ending warns unless the brand runs regional sites | `roblox.com.pt` is a copy; `amazon.co.jp` is real |
+| Brand top-level domains (`.google`, `.microsoft`) and verified first-party domains count as official | Only Google can register under `.google` |
+
+| Metric | Before | After |
+|---|---|---|
+| Phishing flagged | 10.0% | 16.3% |
+| Phishing with a brand in the address, flagged | 50.0% | 88.1% |
+| Top sites warned | 0.9% | 0.7% |
+| Top sites blocked | 4 | 0 |
+
+The rules were tuned on this snapshot, so the "after" numbers are optimistic until
+checked against a later feed. URL checks only reach phishing that names a brand:
+86% of the URLs didn't, which is what the page-level checks (fake logins,
+skimmers) are for. Details: [eval/RESULTS.md](eval/RESULTS.md).
+
+## Performance
+
+Registrable domains use the full Public Suffix List (145 KB), loaded into every
+page twice: once for the content scripts, once for the page's own world. Measured
+with `npm run bench` (V8, M1 Pro): under 1 ms to load, under 1 ms for the first
+lookup, about 2–4 µs per lookup after that. A compact encoding would save about 21%
+of the size, or roughly 0.2 ms per page: not worth the extra code.
 
 ## Security design
 
@@ -103,8 +130,9 @@ No dependencies; Node 22+.
 | `npm run e2e` | Loads the real extension in headless Chrome and checks it against the demo pages in `test/demo/` |
 | `npm run build` / `npm run zip` | Builds `dist/chrome` and `dist/firefox` (and store-ready zips) |
 | `npm run psl` | Regenerates the Public Suffix List data (a workflow does this quarterly) |
+| `npm run bench` | Measures the per-page cost of the Public Suffix List data |
 | `node scripts/real-world.mjs` | Visits 130 popular sites and lists every warning raised (false-alarm check) |
-| `node scripts/eval-detection.mjs` | Offline evaluation of the URL checks against a phishing feed and a top-sites list |
+| `node scripts/eval-detection.mjs` | Offline evaluation of the URL checks against a phishing feed and a top-sites list (`--baseline` adds a before/after table) |
 
 CI runs the unit tests, the e2e test and both builds on every push and pull request.
 
