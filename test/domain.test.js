@@ -81,3 +81,45 @@ test('typos block on generic endings, but only warn on unrelated country endings
     assert.equal(ad(`https://${h}/`).find((c) => c.id === 'lookalike').status, 'warn', h);
   }
 });
+
+// ---- Calibration from the detection evaluation (eval/RESULTS.md) ----------------
+import { fatFingerTypo } from '../src/lib/domain.js';
+const lookalikeStatus = (host) => analyzeDomain(`https://${host}/`).find((c) => c.id === 'lookalike').status;
+
+test('fat-finger typos block; a far-away key (a different word) only warns', () => {
+  assert.ok(fatFingerTypo('gogle', 'google')); // dropped letter
+  assert.ok(fatFingerTypo('paypall', 'paypal')); // extra letter
+  assert.ok(fatFingerTypo('goohle', 'google')); // h is next to g
+  assert.ok(!fatFingerTypo('twister', 'twitter')); // s is nowhere near t
+  assert.equal(lookalikeStatus('goohle.com'), 'fail');
+  assert.equal(lookalikeStatus('paypall.com'), 'fail');
+  assert.equal(lookalikeStatus('twister.porn'), 'warn');
+  assert.equal(blockReasons('https://twister.porn/').length, 0);
+});
+
+test('a brand fused into a longer word warns on free hosts and high-abuse endings only', () => {
+  assert.equal(lookalikeStatus('binancelivetrade.blogspot.com'), 'warn');
+  assert.equal(lookalikeStatus('robloxfreebux.netlify.app'), 'warn');
+  assert.equal(lookalikeStatus('coinbaseverify.vip'), 'warn');
+  // companies fuse their own names into service domains
+  assert.equal(lookalikeStatus('googletagmanager.com'), 'pass');
+  assert.equal(lookalikeStatus('amazonvideo.com'), 'pass');
+  // short or ordinary names never count
+  assert.equal(lookalikeStatus('purchase.blogspot.com'), 'pass');
+});
+
+test('a brand name on a country ending warns unless the brand runs regional sites', () => {
+  assert.equal(lookalikeStatus('roblox.com.pt'), 'warn');
+  assert.equal(lookalikeStatus('roblox.ss'), 'warn');
+  assert.equal(lookalikeStatus('google.com.br'), 'info');
+  assert.equal(lookalikeStatus('amazon.co.jp'), 'info');
+  assert.equal(lookalikeStatus('walmart.com.mx'), 'info');
+});
+
+test('brand top-level domains and verified first-party domains are official', () => {
+  for (const host of ['cloud.microsoft', 'safety.google', 'edge.apple', 's-microsoft.com', 'wal-mart.com', 'google-analytics.com', 'youtube-nocookie.com']) {
+    assert.equal(lookalikeStatus(host), 'pass', host);
+  }
+  // a brand TLD doesn't make other brands' names official
+  assert.equal(blockReasons('https://paypal.com.secure-login.xyz/').length, 1);
+});

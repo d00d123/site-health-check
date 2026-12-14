@@ -13,31 +13,33 @@ export const SHORTENERS = new Set([
 // Brands that phishing kits imitate most often, with their official domains.
 // `generic: true` marks names that are ordinary words, so we only flag exact
 // homoglyph matches for them (not typos or "brand-in-subdomain").
+// `regional: true` marks brands that run official sites under many country
+// endings (google.de, amazon.co.jp), so the bare name on a country ending is only noted.
 export const BRANDS = [
-  { name: 'google', domains: ['google.com', 'googleusercontent.com', 'gstatic.com', 'googleapis.com', 'youtube.com', 'gmail.com', 'blog.google'] },
+  { name: 'google', domains: ['google.com', 'googleusercontent.com', 'gstatic.com', 'googleapis.com', 'youtube.com', 'gmail.com', 'blog.google', 'google-analytics.com'], regional: true },
   { name: 'gmail', domains: ['gmail.com', 'google.com'] },
-  { name: 'youtube', domains: ['youtube.com', 'youtu.be', 'ytimg.com'] },
+  { name: 'youtube', domains: ['youtube.com', 'youtu.be', 'ytimg.com', 'youtube-nocookie.com'], regional: true },
   { name: 'facebook', domains: ['facebook.com', 'facebook.net', 'fb.com', 'fbcdn.net'] },
   { name: 'instagram', domains: ['instagram.com', 'cdninstagram.com'] },
   { name: 'whatsapp', domains: ['whatsapp.com', 'whatsapp.net'] },
-  { name: 'apple', domains: ['apple.com', 'icloud.com', 'apple.news'] },
-  { name: 'icloud', domains: ['icloud.com', 'apple.com'] },
-  { name: 'microsoft', domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'office.com', 'outlook.com', 'azure.com'] },
+  { name: 'apple', domains: ['apple.com', 'icloud.com', 'apple.news', 'cdn-apple.com', 'apple-cloudkit.com', 'apple-dns.net'], regional: true },
+  { name: 'icloud', domains: ['icloud.com', 'apple.com'], regional: true },
+  { name: 'microsoft', domains: ['microsoft.com', 'microsoftonline.com', 'live.com', 'office.com', 'outlook.com', 'azure.com', 's-microsoft.com'], regional: true },
   { name: 'microsoftonline', domains: ['microsoftonline.com'] },
   { name: 'outlook', domains: ['outlook.com', 'live.com', 'office.com'] },
   { name: 'office', domains: ['office.com', 'microsoft.com'], generic: true },
   { name: 'live', domains: ['live.com'], generic: true },
-  { name: 'amazon', domains: ['amazon.com', 'amazonaws.com', 'amazon.co.uk', 'amazon.de', 'media-amazon.com', 'amazon.jobs'] },
+  { name: 'amazon', domains: ['amazon.com', 'amazonaws.com', 'amazon.co.uk', 'amazon.de', 'media-amazon.com', 'amazon.jobs', 'ssl-images-amazon.com', 'amazon-adsystem.com', 'amazonaws.com.cn'], regional: true },
   { name: 'paypal', domains: ['paypal.com', 'paypal.me', 'paypalobjects.com', 'paypal-community.com'] },
   { name: 'netflix', domains: ['netflix.com', 'nflxext.com', 'nflximg.net'] },
-  { name: 'twitter', domains: ['twitter.com', 'x.com', 'twimg.com', 't.co'] },
+  { name: 'twitter', domains: ['twitter.com', 'x.com', 'twimg.com', 't.co', 'ads-twitter.com'] },
   { name: 'linkedin', domains: ['linkedin.com', 'licdn.com', 'lnkd.in'] },
   { name: 'github', domains: ['github.com', 'github.io', 'githubusercontent.com', 'githubassets.com', 'github.blog'] },
   { name: 'gitlab', domains: ['gitlab.com', 'gitlab.io'] },
   { name: 'dropbox', domains: ['dropbox.com', 'dropboxusercontent.com'] },
   { name: 'docusign', domains: ['docusign.com', 'docusign.net'] },
   { name: 'adobe', domains: ['adobe.com', 'adobelogin.com'] },
-  { name: 'yahoo', domains: ['yahoo.com', 'yimg.com'] },
+  { name: 'yahoo', domains: ['yahoo.com', 'yimg.com'], regional: true },
   { name: 'chase', domains: ['chase.com', 'jpmorganchase.com'] },
   { name: 'bankofamerica', domains: ['bankofamerica.com', 'bofa.com'] },
   { name: 'wellsfargo', domains: ['wellsfargo.com'] },
@@ -54,10 +56,10 @@ export const BRANDS = [
   { name: 'steampowered', domains: ['steampowered.com', 'steamcommunity.com'] },
   { name: 'discord', domains: ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net'] },
   { name: 'roblox', domains: ['roblox.com', 'rbxcdn.com'] },
-  { name: 'ebay', domains: ['ebay.com', 'ebayimg.com'] },
-  { name: 'walmart', domains: ['walmart.com'] },
+  { name: 'ebay', domains: ['ebay.com', 'ebayimg.com'], regional: true },
+  { name: 'walmart', domains: ['walmart.com', 'wal-mart.com'], regional: true },
   { name: 'spotify', domains: ['spotify.com', 'scdn.co'] },
-  { name: 'telegram', domains: ['telegram.org', 't.me'] },
+  { name: 'telegram', domains: ['telegram.org', 't.me', 'telegram.me'] },
   { name: 'usps', domains: ['usps.com'] },
   { name: 'fedex', domains: ['fedex.com'] },
   { name: 'okta', domains: ['okta.com', 'oktacdn.com'] },
@@ -67,10 +69,14 @@ export const BRANDS = [
 
 const OFFICIAL = new Set(BRANDS.flatMap((b) => b.domains));
 
+// Brand top-level domains: only the brand itself can register under these
+// (cloud.microsoft, safety.google), so everything under them is official.
+const BRAND_TLDS = new Set(['google', 'youtube', 'gmail', 'microsoft', 'apple', 'amazon', 'yahoo', 'netflix', 'chase', 'citi', 'americanexpress', 'amex', 'capitalone', 'adobe', 'linkedin', 'walmart', 'ebay']);
+
 const SUSPICIOUS_TLDS = new Set([
   'zip', 'mov', 'xyz', 'top', 'tk', 'ml', 'ga', 'cf', 'gq', 'click', 'country',
   'kim', 'work', 'support', 'rest', 'fit', 'loan', 'men', 'cam', 'icu', 'buzz',
-  'monster', 'quest', 'sbs', 'cfd', 'cyou', 'bond',
+  'monster', 'quest', 'sbs', 'cfd', 'cyou', 'bond', 'vip',
 ]);
 
 export function isIpAddress(host) {
@@ -166,6 +172,25 @@ export function skeleton(str) {
   return s;
 }
 
+// QWERTY neighbours, for telling a slipped finger (goohle) from a different word (twister).
+const KEY_ROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+function keysAdjacent(a, b) {
+  const pos = (c) => { for (let r = 0; r < KEY_ROWS.length; r++) { const i = KEY_ROWS[r].indexOf(c); if (i >= 0) return [r, i]; } return null; };
+  const p = pos(a), q = pos(b);
+  return !!p && !!q && Math.abs(p[0] - q[0]) <= 1 && Math.abs(p[1] - q[1]) <= 1;
+}
+
+/**
+ * For a one-edit typo of `brand`: true when it is the kind a slipped finger makes
+ * (a dropped, doubled or extra letter, or a neighbouring key), which typosquatters
+ * register. Swapping in a far-away key usually makes a different word (twister).
+ */
+export function fatFingerTypo(label, brand) {
+  if (label.length !== brand.length) return true; // dropped or extra letter
+  const diff = [...label].findIndex((c, i) => c !== brand[i]);
+  return diff >= 0 && keysAdjacent(label[diff], brand[diff]);
+}
+
 function levenshtein(a, b) {
   if (a === b) return 0;
   if (Math.abs(a.length - b.length) > 2) return 99;
@@ -185,20 +210,21 @@ function levenshtein(a, b) {
  *  homoglyph      – visually identical to the brand (paypa1, аpple)
  *  typo           – one or two characters off (paypall, amazom)
  *  brand-in-host  – brand used as a subdomain or hyphenated word (paypal-login.com)
+ *  brand-fused    – brand fused into a longer word (coinbaseverify.com, robloxfree.app)
  *  official-in-host – full official domain embedded (paypal.com.verify.xyz)
  *  same-name      – exact brand name on an unofficial TLD (paypal.xyz)
  */
 export function findLookalike(host) {
   host = String(host).toLowerCase();
   const reg = registrableDomain(host);
-  if (OFFICIAL.has(reg) || isIpAddress(host)) return null;
+  if (OFFICIAL.has(reg) || isIpAddress(host) || BRAND_TLDS.has(host.split('.').pop())) return null;
 
   const regUnicode = toUnicodeHost(reg);
   const dot = regUnicode.indexOf('.');
   const label = dot === -1 ? regUnicode : regUnicode.slice(0, dot);
   const tld = dot === -1 ? '' : regUnicode.slice(dot + 1);
   const sk = skeleton(label);
-  const result = (brand, reason) => ({ brand: brand.name, reason, official: brand.domains[0], tld });
+  const result = (brand, reason, extra = {}) => ({ brand: brand.name, reason, official: brand.domains[0], tld, ...extra });
 
   for (const brand of BRANDS) {
     if (label === brand.name) return result(brand, 'same-name');
@@ -215,13 +241,24 @@ export function findLookalike(host) {
     if (brand.generic || brand.name.length < 6) continue;
     const max = brand.name.length >= 10 ? 2 : 1;
     const d = levenshtein(sk, brand.name);
-    if (d > 0 && d <= max) return result(brand, 'typo');
+    if (d > 0 && d <= max) return result(brand, 'typo', { fatFinger: d > 1 || fatFingerTypo(sk, brand.name) });
   }
 
   const pieces = toUnicodeHost(host).split(/[.-]/).map(skeleton);
   for (const brand of BRANDS) {
     if (brand.generic || brand.name.length < 5) continue;
     if (pieces.includes(brand.name)) return result(brand, 'brand-in-host');
+  }
+  // Fused into a longer word: only distinctive names (6+ letters), so "chase" in
+  // "purchase" or "adobe" in a word doesn't count. Companies fuse their own names
+  // into service domains all the time (googletagmanager.com), so this only counts
+  // on a free hosting platform or a country second-level ending (the suffix has
+  // more than one label: blogspot.com, netlify.app, com.br) or a high-abuse ending.
+  const hostedOrRisky = tld.includes('.') || SUSPICIOUS_TLDS.has(tld);
+  for (const brand of BRANDS) {
+    if (!hostedOrRisky) break;
+    if (brand.generic || brand.name.length < 6) continue;
+    if (pieces.some((p) => p !== brand.name && p.includes(brand.name))) return result(brand, 'brand-fused');
   }
   return null;
 }
@@ -282,8 +319,9 @@ export function analyzeDomain(urlString) {
     // Endings sold worldwide as generic ones (.co, .io, .me …) still count as strong.
     const last = match.tld.split('.').pop();
     const ownTlds = BRANDS.find((b) => b.name === match.brand).domains.map((d) => d.slice(d.indexOf('.') + 1));
-    const typoStrong = !isCcTld || ownTlds.includes(match.tld) || SUSPICIOUS_TLDS.has(last) ||
-      ['co', 'io', 'me', 'cc', 'ws', 'to', 'ly', 'ai', 'gg', 'tv'].includes(last);
+    const typoStrong = match.fatFinger !== false && (!isCcTld || ownTlds.includes(match.tld) || SUSPICIOUS_TLDS.has(last) ||
+      ['co', 'io', 'me', 'cc', 'ws', 'to', 'ly', 'ai', 'gg', 'tv'].includes(last));
+    const regional = !!BRANDS.find((b) => b.name === match.brand).regional;
     const map = {
       homoglyph: { status: 'fail', critical: true, penalty: 60, detail: `"${toUnicodeHost(reg)}" is visually identical to ${match.official}, but it is a different site.` },
       'official-in-host': { status: 'fail', critical: true, penalty: 60, detail: `The address starts with ${match.official}, but the real site is ${reg}.` },
@@ -291,7 +329,8 @@ export function analyzeDomain(urlString) {
         ? { status: 'fail', penalty: 40, detail: `"${reg}" is one or two letters away from ${match.official} — a classic typosquat.` }
         : { status: 'warn', penalty: 20, detail: `"${reg}" is one or two letters away from ${match.official}. Check it's the site you meant.` },
       'brand-in-host': { status: 'warn', penalty: 25, detail: `Uses the name "${match.brand}" but is not an official ${match.brand} domain (${match.official}).` },
-      'same-name': isCcTld
+      'brand-fused': { status: 'warn', penalty: 20, detail: `Has the name "${match.brand}" inside a longer word, but is not an official ${match.brand} domain (${match.official}).` },
+      'same-name': isCcTld && regional
         ? { status: 'info', detail: `Looks like a regional ${match.brand} site. The main official domain is ${match.official}.` }
         : { status: 'warn', penalty: 20, detail: `Uses the name "${match.brand}" on .${match.tld}. The official site is ${match.official}.` },
     };
