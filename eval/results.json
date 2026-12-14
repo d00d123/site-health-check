@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "date": "2026-12-14",
+    "phishSource": "OpenPhish community feed",
+    "legitSource": "Tranco top 10000 (list `8PNXV`)",
+    "phishSha": "7a0ae18ca0fadf9db88ebfac8e8d37c747133010df7131002ceb976074a5d314",
+    "legitSha": "c07a029dc3a91f4eff306173ccfa8735e869c39df4b0ecfc58cff844a1e11af5"
+  },
+  "results": {
+    "phishing": {
+      "total": 300,
+      "verdicts": {
+        "clean": 270,
+        "warned": 30
+      },
+      "checks": {
+        "lookalike": 21,
+        "tld": 9
+      },
+      "brandInHost": {
+        "total": 42,
+        "verdicts": {
+          "clean": 21,
+          "warned": 21
+        }
+      },
+      "noBrandInHost": {
+        "total": 258,
+        "verdicts": {
+          "clean": 249,
+          "warned": 9
+        }
+      },
+      "onSharedHosts": 211,
+      "topPlatforms": [
+        [
+          "pages.dev",
+          144
+        ],
+        [
+          "vercel.app",
+          20
+        ],
+        [
+          "blogspot.com",
+          14
+        ],
+        [
+          "workers.dev",
+          5
+        ],
+        [
+          "netlify.app",
+          5
+        ],
+        [
+          "github.io",
+          5
+        ],
+        [
+          "com.pt",
+          4
+        ],
+        [
+          "gitbook.io",
+          4
+        ],
+        [
+          "com.et",
+          2
+        ],
+        [
+          "com.ss",
+          1
+        ]
+      ]
+    },
+    "legitimate": {
+      "total": 10000,
+      "verdicts": {
+        "clean": 9909,
+        "warned": 87,
+        "blocked": 4
+      },
+      "checks": {
+        "lookalike": 54,
+        "tld": 27,
+        "punycode": 10
+      },
+      "falseBlocks": [
+        "googll.store",
+        "s-microsoft.com",
+        "wal-mart.com",
+        "twister.porn"
+      ]
+    }
+  }
+}
