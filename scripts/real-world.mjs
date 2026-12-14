@@ -93,14 +93,40 @@ function connect(child) {
 }
 const withTimeout = (p, ms) => Promise.race([p, sleep(ms).then(() => { throw new Error('timeout'); })]);
 
-// Chrome keeps writing to its profile while it shuts down, so wait for it to exit
-// before deleting the profile; otherwise the folder is left behind in the temp dir.
+// Headless Chrome runs as its own process group (spawned detached), so stopping
+// it can take every helper process with it. Killing only the main process left
+// renderer and GPU helpers running, still writing into the profile.
+function signalBrowser(child, sig) {
+  try { process.kill(-child.pid, sig); } catch { try { child.kill(sig); } catch { /* already gone */ } }
+}
+
 async function stopBrowser(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  const exited = new Promise((r) => child.once('exit', r));
-  child.kill();
-  await Promise.race([exited, sleep(5000)]);
-  if (child.exitCode === null && child.signalCode === null) { child.kill('SIGKILL'); await Promise.race([exited, sleep(2000)]); }
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = new Promise((r) => child.once('exit', r));
+    signalBrowser(child, 'SIGTERM');
+    await Promise.race([exited, sleep(5000)]);
+  }
+  signalBrowser(child, 'SIGKILL'); // any helper still alive
+  await sleep(200);
+}
+
+/** Delete the temporary profile; a cleanup problem only warns, it never fails the run. */
+async function removeProfile(dir) {
+  for (let i = 0; i < 10; i++) {
+    try { rmSync(dir, { recursive: true, force: true }); return; } catch { await sleep(300); }
+  }
+  console.warn(`warning: could not delete ${dir}`);
+}
+
+/** Ctrl-C: the detached browser doesn't get the terminal's signal, so stop it here. */
+function stopBrowserOnInterrupt(child, dir) {
+  for (const sig of ['SIGINT', 'SIGTERM']) {
+    process.once(sig, () => {
+      signalBrowser(child, 'SIGKILL');
+      try { rmSync(dir, { recursive: true, force: true }); } catch { /* best effort */ }
+      process.exit(130);
+    });
+  }
 }
 
 async function main() {
@@ -110,7 +136,8 @@ async function main() {
   const profile = mkdtempSync(join(tmpdir(), 'shc-real-'));
   const child = spawn(BROWSER, ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
     `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-search-engine-choice-screen',
-    `--user-agent=${UA}`, '--window-size=1280,900', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
+    `--user-agent=${UA}`, '--window-size=1280,900', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+  stopBrowserOnInterrupt(child, profile);
   const send = connect(child);
   const evaluate = async (sessionId, expression) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
@@ -167,7 +194,7 @@ async function main() {
     await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) await visit(queue.shift()); }));
   } finally {
     await stopBrowser(child);
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    await removeProfile(profile);
   }
 
   const checked = results.filter((r) => r.blockPage || (!r.error && r.verdict && r.verdict !== 'unknown'));
