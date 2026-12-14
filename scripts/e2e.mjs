@@ -164,11 +164,20 @@ async function main() {
     let lastTargets = [];
     const targetInfosFor = (part) => lastTargets.find((t) => t.url.includes(part))?.targetId;
     const findCheck = (r, id) => r.sections?.flatMap((s) => s.checks).find((c) => c.id === id);
+    // Poll instead of sleeping a fixed time: a slow CI machine gets longer, a fast one finishes sooner.
+    // Returns the last value either way, so a check that never settles still fails with its details.
+    const waitFor = async (get, ready, timeoutMs = 20000) => {
+      const end = Date.now() + timeoutMs;
+      let v;
+      do { v = await get().catch(() => null); if (v && ready(v)) return v; await sleep(500); } while (Date.now() < end);
+      return v;
+    };
 
     // 1. Main demo page
     await open(`${origin}/test/demo/index.html`);
-    await sleep(4000); // load + library detection (1 s) + rescan (2 s)
-    const r1 = await reportFor('/test/demo/index.html');
+    // load + library detection (1 s) + rescan (2 s): wait until the late results are in
+    const r1 = await waitFor(() => reportFor('/test/demo/index.html'),
+      (r) => r.sections && findCheck(r, 'libraries')?.status === 'fail' && findCheck(r, 'link-mismatch')?.status === 'fail' && r.history?.visits?.length);
     lastTargets = (await cdp.send('Target.getTargets')).targetInfos;
     check('report builds for demo page', r1 && !r1.error && r1.sections?.length >= 6, JSON.stringify(r1).slice(0, 200));
     check('badge shows a verdict symbol', /^[✓!✕]↓?$/.test(r1.badge ?? ''), `badge=${r1.badge}`);
@@ -184,29 +193,29 @@ async function main() {
 
     // Shared in-page UI: hovering a risky link and focusing the password field use one Shadow DOM host.
     const demoPage = await attach(targetInfosFor('/test/demo/index.html'));
-    const hosts = await evaluate(cdp, demoPage, `(async () => {
+    const hosts = await waitFor(() => evaluate(cdp, demoPage, `(async () => {
       const link = [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'paypal.com');
       link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 450));
       document.querySelector('input[type=password]').focus();
       await new Promise((r) => setTimeout(r, 400));
       return [...document.documentElement.querySelectorAll('div')].filter((d) => d.shadowRoot === null && d.style.zIndex === '2147483647').length;
-    })()`);
+    })()`), (n) => n >= 1, 8000);
     check('page.js and guards.js share one warning layer', hosts === 1, `overlay hosts: ${hosts}`);
 
     // 2. In-page guards page
     const guardsPage = await attach(await open(`${origin}/test/demo/guards.html`));
     await sleep(2500);
     await evaluate(cdp, guardsPage, "document.getElementById('open-bitb').click()"); // shows the fake pop-up
-    await sleep(3000); // guard rescans at most every 2 s
-    const r2 = await reportFor('/test/demo/guards.html');
+    // the guard rescans at most every 2 s
+    const r2 = await waitFor(() => reportFor('/test/demo/guards.html'), (r) => findCheck(r, 'bitb')?.status === 'fail');
     check('fake login pop-up (browser-in-the-browser) detected', findCheck(r2, 'bitb')?.status === 'fail', JSON.stringify(findCheck(r2, 'bitb')));
     check('hidden autofill fields detected', ['warn', 'fail'].includes(findCheck(r2, 'autofill-hidden')?.status), JSON.stringify(findCheck(r2, 'autofill-hidden')));
 
     // 2b. Content-based brand impersonation (demo opts in via <meta name="shc-demo" content="brand-test">)
     const brandPage = await attach(await open(`${origin}/test/demo/brand.html`));
-    await sleep(4000); // DOMContentLoaded scan + rescan ~2 s after load
-    const rb = await reportFor('/test/demo/brand.html');
+    // DOMContentLoaded scan + rescan ~2 s after load
+    const rb = await waitFor(() => reportFor('/test/demo/brand.html'), (r) => findCheck(r, 'brand-impersonation')?.status === 'fail');
     const bc = findCheck(rb, 'brand-impersonation');
     check('fake brand login page detected (critical)', bc?.status === 'fail' && bc.critical, JSON.stringify(bc));
     check('fake brand login page caps Safety at F', rb.safety?.grade === 'F', JSON.stringify(rb.safety));

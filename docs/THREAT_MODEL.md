@@ -73,6 +73,6 @@ to rdap.org. What a user types or copies is never sent. See [PRIVACY.md](PRIVACY
   checks catch common kits, not targeted attacks.
 - **URL checks only see brand imitation.** A phishing page on a neutral address
   can only be caught by the page-level checks. Measured results:
-  [eval/RESULTS.md](eval/RESULTS.md).
+  [eval/RESULTS.md](../eval/RESULTS.md).
 - **The brand list is fixed** (`BRANDS` in `src/lib/domain.js`); sites not on it
   get no lookalike protection.

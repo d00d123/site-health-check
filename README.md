@@ -97,7 +97,7 @@ of the size, or roughly 0.2 ms per page: not worth the extra code.
 
 ## Security design
 
-What it trusts, what it doesn't, and its known limits: [THREAT_MODEL.md](THREAT_MODEL.md).
+What it trusts, what it doesn't, and its known limits: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## Privacy
 
@@ -105,7 +105,7 @@ What it trusts, what it doesn't, and its known limits: [THREAT_MODEL.md](THREAT_
 - Only contacts outside services when you click a lookup or turn on the optional domain-age check
 - Never sends what you type or copy
 
-Full details and permission reasons: [PRIVACY.md](PRIVACY.md)
+Full details and permission reasons: [docs/PRIVACY.md](docs/PRIVACY.md)
 
 ## Install
 
@@ -129,7 +129,7 @@ No dependencies; Node 22+.
 | `npm run check` | Unit tests plus a syntax check of every script |
 | `npm run e2e` | Loads the real extension in headless Chrome and checks it against the demo pages in `test/demo/` |
 | `npm run build` / `npm run zip` | Builds `dist/chrome` and `dist/firefox` (and store-ready zips) |
-| `npm run psl` | Regenerates the Public Suffix List data (a workflow does this quarterly) |
+| `npm run psl` | Regenerates the Public Suffix List data from publicsuffix.org (run it now and then; CI checks both copies match) |
 | `npm run bench` | Measures the per-page cost of the Public Suffix List data |
 | `node scripts/real-world.mjs` | Visits 130 popular sites and lists every warning raised (false-alarm check) |
 | `node scripts/eval-detection.mjs` | Offline evaluation of the URL checks against a phishing feed and a top-sites list (`--baseline` adds a before/after table) |
