@@ -1,0 +1,22 @@
+{
+  "name": "site-health-check",
+  "version": "0.1.0",
+  "description": "Browser extension that runs a security health check on any website.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --test && for f in src/*.js src/**/*.js scripts/*.mjs; do node --check \"$f\" || exit 1; done",
+    "demo": "python3 -m http.server 8765",
+    "icons": "python3 scripts/make-icons.py",
+    "psl": "node scripts/build-psl.mjs",
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs --target chrome",
+    "build:firefox": "node scripts/build.mjs --target firefox",
+    "zip": "node scripts/build.mjs --zip",
+    "zip:chrome": "node scripts/build.mjs --target chrome --zip",
+    "zip:firefox": "node scripts/build.mjs --target firefox --zip",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "license": "MIT"
+}

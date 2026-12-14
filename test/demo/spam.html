@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Health Check: Spam &amp; Tricks Test Page</title>
+  <style>
+    :root { --bg: #fafafa; --text: #1f2328; --muted: #59636e; --card: #fff; --border: #d1d9e0; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --text: #e6edf3; --muted: #9198a1; --card: #161b22; --border: #30363d; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    h2 { font-size: 17px; margin: 0 0 8px; }
+    small, .lead { color: var(--muted); }
+    button { font: inherit; padding: 6px 12px; }
+    code { font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Spam &amp; tricks test page</h1>
+  <p class="lead">Each section triggers one of the blocking features on purpose. Nothing here contacts a real site: every address ends in <code>.invalid</code>.</p>
+
+  <section>
+    <h2>1. Notification spam</h2>
+    <p>Scam sites ask for notification permission so they can send fake alerts later.</p>
+    <button id="ask-notify" type="button">Ask for notification permission</button>
+    <p><small id="notify-result">Result: (not asked yet)</small></p>
+  </section>
+
+  <section id="popunder-zone">
+    <h2>2. Pop-under ad</h2>
+    <p id="plain-text">Click anywhere on this paragraph. A hidden script opens an ad in a new window on <em>any</em> click on the page, which is how pop-unders work. The extension should block it and show a banner.</p>
+    <button id="legit-popup" type="button">Open partner site (a real button, should be allowed)</button>
+    <p><small id="popup-result">Result: (nothing opened yet)</small></p>
+  </section>
+
+  <section>
+    <h2>3. Forced redirect</h2>
+    <p>This page sends you to a fake prize site after a few seconds, without you clicking anything:
+      <a href="redirect.html?delay=4000">open the timed redirect page</a>.
+      An instant hand-off (like a link shortener) should <em>not</em> be stopped:
+      <a href="redirect.html?delay=0">open the instant redirect page</a>.</p>
+  </section>
+
+  <section>
+    <h2>4. Tracking codes</h2>
+    <p>Open <a href="spam.html?utm_source=newsletter&amp;utm_campaign=promo&amp;fbclid=IwAR0example&amp;keep=1">this page with tracking codes</a>. The address bar should end in <code>?keep=1</code>.</p>
+  </section>
+</main>
+
+<script>
+  // 1. Notification request
+  document.getElementById('ask-notify').addEventListener('click', async () => {
+    const result = await Notification.requestPermission();
+    document.getElementById('notify-result').textContent = `Result: ${result}`;
+  });
+
+  // 2. Pop-under: opens on ANY click on the page, like real pop-under scripts do.
+  window.__lastPopup = 'none';
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button, a')) return;
+    const w = window.open('https://ad-network.invalid/popunder', '_blank');
+    window.__lastPopup = w ? 'opened' : 'blocked';
+    document.getElementById('popup-result').textContent = `Result: pop-under ${window.__lastPopup}`;
+  });
+  document.getElementById('legit-popup').addEventListener('click', () => {
+    const w = window.open('https://partner-site.invalid/', '_blank');
+    window.__lastPopup = w ? 'opened' : 'blocked';
+    document.getElementById('popup-result').textContent = `Result: partner window ${window.__lastPopup}`;
+  });
+</script>
+</body>
+</html>
