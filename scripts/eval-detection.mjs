@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Offline detection evaluation for the URL-level checks (src/lib/domain.js).
 //
-//   node scripts/eval-detection.mjs --phish openphish.txt --legit tranco.txt [--tranco-id ID]
+//   node scripts/eval-detection.mjs --phish openphish.txt --legit tranco.txt [--tranco-id ID] [--baseline eval/baseline.json]
 //
 // --phish  one phishing URL per line (e.g. the OpenPhish community feed, https://openphish.com/feed.txt)
 // --legit  one domain per line, most popular first (e.g. the Tranco top sites, https://tranco-list.eu)
+// --baseline  an earlier results.json on the same inputs: adds a before/after table
 //
 // Nothing is fetched or visited: every URL is only parsed and run through the
 // same functions the extension uses (analyzeDomain, blockReasons). Page-level
@@ -78,6 +79,19 @@ export function evaluate(phishUrls, legitDomains) {
   };
 }
 
+/** Before/after table against an earlier run on the same inputs. */
+export function renderComparison(before, after, label) {
+  const hit = (o) => (o.verdicts.blocked || 0) + (o.verdicts.warned || 0);
+  const rate = (o) => pct(hit(o), o.total);
+  const rows = [
+    ['Phishing flagged (blocked + warned)', rate(before.phishing), rate(after.phishing)],
+    ['Phishing with a brand in the address, flagged', rate(before.phishing.brandInHost), rate(after.phishing.brandInHost)],
+    ['Top sites warned (false alarms)', rate(before.legitimate), rate(after.legitimate)],
+    ['Top sites blocked (false blocks)', String(before.legitimate.verdicts.blocked || 0), String(after.legitimate.verdicts.blocked || 0)],
+  ];
+  return `## Change since ${label}\n\n| Metric | Before | After |\n|---|---|---|\n${rows.map((r) => `| ${r.join(' | ')} |`).join('\n')}\n`;
+}
+
 export function renderMarkdown(r, meta) {
   const p = r.phishing, l = r.legitimate, v = (o, k) => o.verdicts[k] || 0;
   const row = (name, o) => `| ${name} | ${o.total} | ${v(o, 'blocked')} (${pct(v(o, 'blocked'), o.total)}) | ${v(o, 'warned')} (${pct(v(o, 'warned'), o.total)}) | ${v(o, 'clean')} (${pct(v(o, 'clean'), o.total)}) |`;
@@ -108,6 +122,7 @@ ${row('Legitimate (top sites)', l)}
 - Checks that fired on top sites: ${checks(l)}
 ${l.falseBlocks.length ? `- Top sites that would be blocked: ${l.falseBlocks.map((d) => `\`${d}\``).join(', ')}` : '- No top site would be blocked.'}
 
+${meta.comparison ?? ''}
 ## Where the phishing was hosted
 
 ${p.onSharedHosts} of ${p.total} phishing URLs (${pct(p.onSharedHosts, p.total)}) sat under a multi-label suffix:
@@ -126,7 +141,9 @@ Before the Public Suffix List fix, trusting one site on any of these trusted all
   page-level checks (fake login detection, form and skimmer guards) target those,
   and need the page loaded, so they aren't scored here.
 - The phishing set is one day's feed (${p.total} URLs), so treat the percentages as
-  a snapshot, not a benchmark.
+  a snapshot, not a benchmark.${meta.comparison ? `
+- The rules behind the "after" numbers were tuned by looking at this same snapshot,
+  so they are optimistic. A later feed the rules haven't seen is the fair test.` : ''}
 - The top-sites list includes some ad, tracking and CDN domains; a warning on one of
   those isn't necessarily wrong.
 `;
@@ -150,6 +167,14 @@ function main() {
     phishSha: sha(phishText), legitSha: sha(legitText),
   };
   const results = evaluate(lines(phishText), lines(legitText));
+  const baselineFile = arg('--baseline');
+  if (baselineFile) {
+    const base = JSON.parse(read(baselineFile));
+    if (base.meta.phishSha !== meta.phishSha || base.meta.legitSha !== meta.legitSha) {
+      console.error('baseline was run on different inputs; a comparison would be meaningless'); process.exit(2);
+    }
+    meta.comparison = renderComparison(base.results, results, `the ${base.meta.date} baseline (\`${baselineFile}\`)`);
+  }
   mkdirSync(OUT, { recursive: true });
   writeFileSync(new URL('results.json', OUT), `${JSON.stringify({ meta, results }, null, 2)}\n`);
   writeFileSync(new URL('RESULTS.md', OUT), renderMarkdown(results, meta));

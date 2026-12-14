@@ -168,7 +168,10 @@ async function main() {
     ` · blocked: ${checked.filter((r) => r.blockPage).length} · banners: ${checked.filter((r) => r.banners?.length).length}` +
     ` · Be careful: ${checked.filter((r) => r.verdict === 'caution').length} · Dangerous: ${checked.filter((r) => r.verdict === 'danger').length}`);
   const out = arg('--out');
-  if (out) writeFileSync(out, JSON.stringify(results, null, 1));
+  // Saved results keep each final address without its query or fragment: sign-in
+  // pages redirect to URLs full of one-time state, nonce and request-id values.
+  const bare = (u) => { try { const x = new URL(u); return `${x.origin}${x.pathname}`; } catch { return u; } };
+  if (out) writeFileSync(out, JSON.stringify(results.map((r) => ({ ...r, finalUrl: bare(r.finalUrl) })), null, 1));
 }
 
 main().catch((e) => { console.error(e); process.exitCode = 1; });
