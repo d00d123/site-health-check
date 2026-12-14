@@ -14,7 +14,7 @@
  },
  {
   "url": "https://accounts.google.com/",
-  "finalUrl": "https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&followup=https://accounts.google.com/&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S137658731:1797209301414662",
+  "finalUrl": "https://accounts.google.com/v3/signin/identifier",
   "blockPage": false,
   "banners": [],
   "verdict": "safe",
@@ -79,7 +79,7 @@
  },
  {
   "url": "https://login.microsoftonline.com/",
-  "finalUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=4765445b-32c6-49b0-83e6-1d93765276ca&redirect_uri=https%3A%2F%2Fwww.office.com%2Flandingv2&response_type=code%20id_token&scope=openid%20profile%20https%3A%2F%2Fwww.office.com%2Fv2%2FOfficeHome.All&response_mode=form_post&nonce=639328061110763144.MzY1NTZkMTctY2U5Yy00NWYyLTgyMDItMTE3YmE1ZTM2OTFiMjgzNGI4ODMtYWMzNi00ZmVkLWI3MGEtNDM1NTk4MjYyZTVk&ui_locales=en-US&mkt=en-US&client-request-id=35a1adbf-5385-431c-86d9-a38b2416b66f&siwa=1&siwg=1&state=H-zIMhdjvD6ftEq_skBzpxBoy4ixTvrd-IXEYVyHd6_HWaYw7d8D29XD6bqrQeTystuvwxHDydgYIHQTyvWDv03-CzESNEhhbZFUePOM1goinMSAKMguULzjmbVIPv9oYlqF379eKYvmu6QoVcLQDKNGPKS_R2Hzgae6MnNu_70VodWepWRFzKJuuMVWV3Joko3Ut8C0Fqj2-D523gSmI6JRJUSMnW5VY-iEiDcrL8KYN9WCTrsomGgMz-3fnI-G6grShAxv0r0hqKKc6G6IKU0rERTjwHvORwMN-4y87LPzVBriHpfoR0ElEeaHxXLQgxQ_u0AJdSgKwPm3fUZvtDmiGwqu-KWiGeIULOz7bkmtcd6zxaF__6KR0WlLVpeUuiIxtB_azCniFYddupICCxMZiiro_rHPTd4FKb3EBXMB-R84YBeKfGgkJvwdbAK3&x-client-SKU=ID_NET8_0&x-client-ver=8.16.0.0&sso_reload=true",
+  "finalUrl": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
   "blockPage": false,
   "banners": [],
   "verdict": "safe",
@@ -105,7 +105,7 @@
  },
  {
   "url": "https://outlook.live.com/",
-  "finalUrl": "https://www.microsoft.com/en-us/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook?deeplink=%2Fmail%2F&sdf=0&sessionId=f3c36f1d-112b-45c0-b231-52d6ecdc1a98",
+  "finalUrl": "https://www.microsoft.com/en-us/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook",
   "blockPage": false,
   "banners": [],
   "verdict": "safe",
@@ -456,7 +456,7 @@
  },
  {
   "url": "https://www.temu.com/",
-  "finalUrl": "https://www.temu.com/login.html?from=https%3A%2F%2Fwww.temu.com%2F&login_scene=2&refer_page_name=home&refer_page_id=10005_1797209366289_9mackzcy2j&refer_page_sn=10005&_x_sessn_id=6be3woin0d",
+  "finalUrl": "https://www.temu.com/login.html",
   "blockPage": false,
   "banners": [],
   "verdict": "safe",
@@ -469,7 +469,7 @@
  },
  {
   "url": "https://www.aliexpress.com/",
-  "finalUrl": "https://www.aliexpress.us/?gatewayAdapt=glo2usa",
+  "finalUrl": "https://www.aliexpress.us/",
   "blockPage": false,
   "banners": [],
   "verdict": "safe",
@@ -1354,7 +1354,7 @@
  },
  {
   "url": "https://www.booking.com/",
-  "finalUrl": "https://www.booking.com/?chal_t=1797209484476&force_referer=",
+  "finalUrl": "https://www.booking.com/",
   "blockPage": false,
   "banners": [],
   "verdict": "safe",
@@ -1510,7 +1510,7 @@
  },
  {
   "url": "https://www.netflix.com/login",
-  "finalUrl": "https://www.netflix.com/login?serverState=BgiBxevcAxLgAYZhEiXxHVlLWT7dygTX06SqLPIgEzhL0JO4%2BRcvwmgO%2By98pqalITTRxfRY14yvu2UkfE5VHCt7ZH9x%2F3rBzdDUbzqK7qbBkL7JAePmLtvkhJAYbqjHgl5gZ%2BahkHZnKCgbtKgXQAXYQz9zm4udsSWlDmsmUBwTVHv7QJPkflUqzFik0Oe1SfBZ2NjHsWWROw2%2FKyNiSVH1lS%2F04ANCNN53npjCH6Wy%2FZ%2Bz2vhicy8SpTQUfxA9kQRimzQwqcdjAXMICu0lWkBD0vHLxg9kZvIZKOjRyF0uIG9UOTrWd9%2BpGAYiDgoM575w%2B2f77lN6JdN0",
+  "finalUrl": "https://www.netflix.com/login",
   "blockPage": false,
   "banners": [],
   "verdict": "safe",
@@ -1653,7 +1653,7 @@
  },
  {
   "url": "https://www.dhl.com/",
-  "finalUrl": "https://www.dhl.com/us-en/home.html?locale=true",
+  "finalUrl": "https://www.dhl.com/us-en/home.html",
   "blockPage": false,
   "banners": [],
   "verdict": "safe",
