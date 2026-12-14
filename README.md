@@ -109,6 +109,8 @@ Full details and permission reasons: [docs/PRIVACY.md](docs/PRIVACY.md)
 
 ## Install
 
+Download the latest Chrome or Firefox zip from [Releases](https://github.com/d00d123/site-health-check/releases/latest), or build from source:
+
 1. Download or clone this repository.
 2. Open `chrome://extensions` (or `brave://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and select the repository folder.
