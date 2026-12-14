@@ -81,6 +81,42 @@ async function evaluate(cdp, sessionId, expression) {
   return r.result.value;
 }
 
+// Headless Chrome runs as its own process group (spawned detached), so stopping
+// it can take every helper process with it. Killing only the main process left
+// renderer and GPU helpers running, still writing into the profile.
+function signalBrowser(child, sig) {
+  try { process.kill(-child.pid, sig); } catch { try { child.kill(sig); } catch { /* already gone */ } }
+}
+
+async function stopBrowser(child) {
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = new Promise((r) => child.once('exit', r));
+    signalBrowser(child, 'SIGTERM');
+    await Promise.race([exited, sleep(5000)]);
+  }
+  signalBrowser(child, 'SIGKILL'); // any helper still alive
+  await sleep(200);
+}
+
+/** Delete the temporary profile; a cleanup problem only warns, it never fails the run. */
+async function removeProfile(dir) {
+  for (let i = 0; i < 10; i++) {
+    try { rmSync(dir, { recursive: true, force: true }); return; } catch { await sleep(300); }
+  }
+  console.warn(`warning: could not delete ${dir}`);
+}
+
+/** Ctrl-C: the detached browser doesn't get the terminal's signal, so stop it here. */
+function stopBrowserOnInterrupt(child, dir) {
+  for (const sig of ['SIGINT', 'SIGTERM']) {
+    process.once(sig, () => {
+      signalBrowser(child, 'SIGKILL');
+      try { rmSync(dir, { recursive: true, force: true }); } catch { /* best effort */ }
+      process.exit(130);
+    });
+  }
+}
+
 // ---- Test runner -------------------------------------------------------------
 const results = [];
 function check(name, ok, info = '') {
@@ -99,7 +135,8 @@ async function main() {
     '--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
     `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
     '--disable-search-engine-choice-screen', '--window-size=1280,900', 'about:blank',
-  ], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
+  ], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+  stopBrowserOnInterrupt(child, profile);
   const cdp = connect(child);
 
   try {
@@ -401,10 +438,9 @@ async function main() {
       check(`${page} renders`, ok);
     }
   } finally {
-    child.kill();
     server.close();
-    await sleep(300);
-    rmSync(profile, { recursive: true, force: true });
+    await stopBrowser(child);
+    await removeProfile(profile);
   }
 
   const failed = results.filter((r) => !r.ok).length;
