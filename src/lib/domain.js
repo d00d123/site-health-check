@@ -1,17 +1,8 @@
 // Domain analysis: registrable domains, punycode decoding, and lookalike /
 // typosquat detection against a list of commonly phished brands.
 // Pure functions only — no browser APIs — so they can be unit-tested in Node.
-
-// Public suffixes with two labels that we want to treat as a single "TLD".
-// A full Public Suffix List is ~200KB; this short list covers the common cases.
-const MULTI_PART_SUFFIXES = new Set([
-  'co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'me.uk', 'com.au', 'net.au', 'org.au',
-  'co.jp', 'ne.jp', 'co.nz', 'co.in', 'co.kr', 'com.br', 'com.mx', 'com.ar',
-  'co.za', 'com.cn', 'com.tw', 'com.hk', 'com.sg', 'com.tr',
-  'github.io', 'gitlab.io', 'herokuapp.com', 'vercel.app', 'netlify.app',
-  'pages.dev', 'workers.dev', 'blogspot.com', 'appspot.com', 'web.app',
-  'firebaseapp.com', 'azurewebsites.net', 'cloudfront.net', 'glitch.me',
-]);
+import './psl.js';
+const PSL = globalThis.__shcPSL;
 
 export const SHORTENERS = new Set([
   'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly',
@@ -92,14 +83,13 @@ export function isLocalHost(host) {
     /^172\.(1[6-9]|2\d|3[01])\./.test(host) || host === '[::1]';
 }
 
-/** "login.secure.example.co.uk" -> "example.co.uk" */
+/**
+ * "login.secure.example.co.uk" -> "example.co.uk", using the full Public Suffix
+ * List (src/lib/psl.js), so sites on shared hosts stay separate:
+ * "evil.onrender.com" is its own site, not part of "onrender.com".
+ */
 export function registrableDomain(host) {
-  host = String(host || '').toLowerCase().replace(/\.$/, '');
-  if (!host || isIpAddress(host)) return host;
-  const parts = host.split('.');
-  if (parts.length <= 2) return host;
-  const lastTwo = parts.slice(-2).join('.');
-  return MULTI_PART_SUFFIXES.has(lastTwo) ? parts.slice(-3).join('.') : lastTwo;
+  return PSL.registrable(host);
 }
 
 // --- Punycode (RFC 3492) decoder ------------------------------------------
