@@ -173,6 +173,11 @@ async function main() {
       return v;
     };
 
+    // Wake the background service worker and wait until it answers, so its webRequest
+    // listeners are registered before the first page loads. On a slow machine the first
+    // navigation could otherwise happen before them: no headers, so no history entry.
+    await waitFor(() => ext(`chrome.runtime.sendMessage({ type: 'getReport', tabId: -1 }).then(() => true, () => true)`), (ok) => ok === true, 15000);
+
     // 1. Main demo page
     await open(`${origin}/test/demo/index.html`);
     // load + library detection (1 s) + rescan (2 s): wait until the late results are in
