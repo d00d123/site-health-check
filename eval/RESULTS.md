@@ -13,16 +13,25 @@ parsed and run through the extension's own `analyzeDomain` and `blockReasons`
 
 | Set | URLs | Blocked | Warned | No warning |
 |---|---|---|---|---|
-| Phishing, all | 300 | 0 (0.0%) | 30 (10.0%) | 270 (90.0%) |
-| Phishing, brand name in the address | 42 | 0 (0.0%) | 21 (50.0%) | 21 (50.0%) |
-| Phishing, no brand in the address | 258 | 0 (0.0%) | 9 (3.5%) | 249 (96.5%) |
-| Legitimate (top sites) | 10000 | 4 (0.0%) | 87 (0.9%) | 9909 (99.1%) |
+| Phishing, all | 300 | 0 (0.0%) | 49 (16.3%) | 251 (83.7%) |
+| Phishing, brand name in the address | 42 | 0 (0.0%) | 37 (88.1%) | 5 (11.9%) |
+| Phishing, no brand in the address | 258 | 0 (0.0%) | 12 (4.7%) | 246 (95.3%) |
+| Legitimate (top sites) | 10000 | 0 (0.0%) | 73 (0.7%) | 9927 (99.3%) |
 
 - **Blocked** shows the full-page warning. **Warned** adds a "Be careful" finding to the report.
 - On phishing, blocked + warned is the detection rate; on top sites, it is the false-alarm rate.
-- Checks that fired on phishing: `lookalike` 21 · `tld` 9
-- Checks that fired on top sites: `lookalike` 54 · `tld` 27 · `punycode` 10
-- Top sites that would be blocked: `googll.store`, `s-microsoft.com`, `wal-mart.com`, `twister.porn`
+- Checks that fired on phishing: `lookalike` 37 · `tld` 13
+- Checks that fired on top sites: `tld` 36 · `lookalike` 27 · `punycode` 10
+- No top site would be blocked.
+
+## Change since the 2026-12-14 baseline (`eval/baseline-2026-12-14.json`)
+
+| Metric | Before | After |
+|---|---|---|
+| Phishing flagged (blocked + warned) | 10.0% | 16.3% |
+| Phishing with a brand in the address, flagged | 50.0% | 88.1% |
+| Top sites warned (false alarms) | 0.9% | 0.7% |
+| Top sites blocked (false blocks) | 4 | 0 |
 
 ## Where the phishing was hosted
 
@@ -52,5 +61,7 @@ Before the Public Suffix List fix, trusting one site on any of these trusted all
   and need the page loaded, so they aren't scored here.
 - The phishing set is one day's feed (300 URLs), so treat the percentages as
   a snapshot, not a benchmark.
+- The rules behind the "after" numbers were tuned by looking at this same snapshot,
+  so they are optimistic. A later feed the rules haven't seen is the fair test.
 - The top-sites list includes some ad, tracking and CDN domains; a warning on one of
   those isn't necessarily wrong.
