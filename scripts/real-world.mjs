@@ -93,6 +93,16 @@ function connect(child) {
 }
 const withTimeout = (p, ms) => Promise.race([p, sleep(ms).then(() => { throw new Error('timeout'); })]);
 
+// Chrome keeps writing to its profile while it shuts down, so wait for it to exit
+// before deleting the profile; otherwise the folder is left behind in the temp dir.
+async function stopBrowser(child) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise((r) => child.once('exit', r));
+  child.kill();
+  await Promise.race([exited, sleep(5000)]);
+  if (child.exitCode === null && child.signalCode === null) { child.kill('SIGKILL'); await Promise.race([exited, sleep(2000)]); }
+}
+
 async function main() {
   if (!BROWSER) { console.log('No Chrome found; set CHROME_PATH.'); return; }
   const only = arg('--only')?.split(',');
@@ -156,9 +166,8 @@ async function main() {
     const queue = [...sites];
     await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) await visit(queue.shift()); }));
   } finally {
-    child.kill();
-    await sleep(500);
-    rmSync(profile, { recursive: true, force: true });
+    await stopBrowser(child);
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 
   const checked = results.filter((r) => r.blockPage || (!r.error && r.verdict && r.verdict !== 'unknown'));

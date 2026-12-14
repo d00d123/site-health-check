@@ -81,6 +81,16 @@ async function evaluate(cdp, sessionId, expression) {
   return r.result.value;
 }
 
+// Chrome keeps writing to its profile while it shuts down, so wait for it to exit
+// before deleting the profile; otherwise the folder is left behind in the temp dir.
+async function stopBrowser(child) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise((r) => child.once('exit', r));
+  child.kill();
+  await Promise.race([exited, sleep(5000)]);
+  if (child.exitCode === null && child.signalCode === null) { child.kill('SIGKILL'); await Promise.race([exited, sleep(2000)]); }
+}
+
 // ---- Test runner -------------------------------------------------------------
 const results = [];
 function check(name, ok, info = '') {
@@ -401,10 +411,9 @@ async function main() {
       check(`${page} renders`, ok);
     }
   } finally {
-    child.kill();
     server.close();
-    await sleep(300);
-    rmSync(profile, { recursive: true, force: true });
+    await stopBrowser(child);
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 
   const failed = results.filter((r) => !r.ok).length;
